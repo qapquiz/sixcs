@@ -1,6 +1,6 @@
 # sixcs
 
-Neovim configuration (`0.13+`) using `lazy.nvim`, `mason.nvim`, `conform.nvim`, and `blink.cmp`.
+Neovim configuration (`0.13+`) using `lazy.nvim`, `mason.nvim`, `conform.nvim`, `blink.cmp`, `nvim-treesitter`, and `fzf-lua`.
 
 ## Install on a New Machine
 
@@ -8,6 +8,7 @@ Neovim configuration (`0.13+`) using `lazy.nvim`, `mason.nvim`, `conform.nvim`, 
 
 - Neovim `>= 0.12` (tested on `0.13`)
 - `git`, `curl`, `tar`
+- `fzf` and `ripgrep` (`rg`, used by `fzf-lua`)
 - A C compiler (`gcc` or `cc`, used by `nvim-treesitter` to compile parsers)
 - `python3` (with `venv`/`pip`, used by Mason to install `ty`)
 
