@@ -10,6 +10,10 @@ return {
       { "<leader>fh", "<cmd>FzfLua help_tags<cr>", desc = "Help tags" },
       { "<leader>fr", "<cmd>FzfLua oldfiles<cr>", desc = "Recent files" },
     },
-    opts = {},
+    opts = {
+      fzf_opts = {
+        ["--layout"] = "default",
+      },
+    },
   },
 }
