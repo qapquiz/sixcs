@@ -7,6 +7,7 @@ opt.signcolumn = "yes"
 opt.cursorline = true
 opt.scrolloff = 8
 opt.wrap = false
+opt.fillchars:append({ eob = " " })
 
 -- Search
 opt.ignorecase = true
