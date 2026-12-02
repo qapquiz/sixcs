@@ -1,0 +1,10 @@
+# Editor / swap / backup files
+*.swp
+*.swo
+*~
+.*.swp
+.nvimlog
+
+# OS files
+.DS_Store
+Thumbs.db
