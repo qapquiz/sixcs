@@ -1,11 +1,27 @@
 # sixcs
 
-Empty Neovim configuration project.
+Neovim configuration (`0.13+`) using `lazy.nvim`, `mason.nvim`, `conform.nvim`, and `blink.cmp`.
 
-## Usage
+## Install on a New Machine
 
-Run Neovim with this configuration using `NVIM_APPNAME`:
+### Prerequisites
+
+- Neovim `>= 0.12` (tested on `0.13`)
+- `git`, `curl`, `tar`
+- A C compiler (`gcc` or `cc`, used by `nvim-treesitter` to compile parsers)
+- `python3` (with `venv`/`pip`, used by Mason to install `ty`)
+
+### Setup
+
+Clone into `~/.config/sixcs`:
 
 ```bash
+git clone <your-repo-url> ~/.config/sixcs
 NVIM_APPNAME=sixcs nvim
 ```
+
+On first launch:
+- `lazy.nvim` bootstraps itself and installs all plugins (including prebuilt `blink.cmp` binaries).
+- `mason-lspconfig.nvim` automatically installs `ty` and `ruff` for Python LSP and `conform.nvim` formatting (`<leader>fm`).
+- `mason-tool-installer.nvim` installs `tree-sitter-cli` if `tree-sitter` is not already in `PATH`.
+- `nvim-treesitter` (`main` branch) installs configured language parsers.
