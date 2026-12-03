@@ -6,6 +6,10 @@ map("n", "<C-j>", "<C-w>j", { desc = "Go to lower window" })
 map("n", "<C-k>", "<C-w>k", { desc = "Go to upper window" })
 map("n", "<C-l>", "<C-w>l", { desc = "Go to right window" })
 
+-- Switch buffers using Tab / Shift+Tab
+map("n", "<Tab>", "<cmd>bnext<cr>", { desc = "Next buffer" })
+map("n", "<S-Tab>", "<cmd>bprevious<cr>", { desc = "Previous buffer" })
+
 -- Send text to system clipboard asynchronously via clip.exe on WSL, or `+` register elsewhere
 local function write_clipboard(text, reg_value, reg_type, notify_text)
   vim.fn.setreg('"', reg_value or text, reg_type)
