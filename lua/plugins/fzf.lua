@@ -11,6 +11,9 @@ return {
       { "<leader>fr", "<cmd>FzfLua oldfiles<cr>", desc = "Recent files" },
     },
     opts = {
+      defaults = {
+        formatter = "path.filename_first",
+      },
       fzf_opts = {
         ["--layout"] = "default",
       },
