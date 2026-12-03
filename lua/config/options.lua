@@ -1,3 +1,6 @@
+vim.g.mapleader = " "
+vim.g.maplocalleader = "\\"
+
 local opt = vim.opt
 
 -- UI & navigation
@@ -21,10 +24,9 @@ opt.shiftwidth = 2
 opt.tabstop = 2
 opt.breakindent = true
 
--- Splits & clipboard
+-- Splits
 opt.splitright = true
 opt.splitbelow = true
-opt.clipboard = "unnamedplus"
 
 -- Timing
 opt.updatetime = 250
