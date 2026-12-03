@@ -26,6 +26,6 @@ require("lazy").setup({
     -- import your plugins from lua/plugins/*.lua
     { import = "plugins" },
   },
-  install = { colorscheme = { "habamax" } },
+  install = { colorscheme = { "gruvbox", "habamax" } },
   checker = { enabled = false },
 })
