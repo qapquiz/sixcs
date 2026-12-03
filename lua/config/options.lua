@@ -8,9 +8,12 @@ opt.number = true
 opt.relativenumber = true
 opt.signcolumn = "yes"
 opt.cursorline = true
+opt.cursorlineopt = "screenline,number"
 opt.scrolloff = 8
 opt.wrap = false
-opt.fillchars:append({ eob = " " })
+opt.winborder = "single"
+opt.pumborder = "single"
+opt.fillchars:append({ eob = " ", fold = "╌" })
 
 -- Search
 opt.ignorecase = true
@@ -27,6 +30,7 @@ opt.breakindent = true
 -- Splits
 opt.splitright = true
 opt.splitbelow = true
+opt.splitkeep = "screen"
 
 -- Timing
 opt.updatetime = 250
