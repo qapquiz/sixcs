@@ -71,4 +71,17 @@ return {
       show_icons = true,
     },
   },
+  {
+    "nvim-mini/mini.bufremove",
+    version = "*",
+    keys = {
+      {
+        "<leader>x",
+        function()
+          require("mini.bufremove").delete(0, false)
+        end,
+        desc = "Close buffer",
+      },
+    },
+  },
 }
