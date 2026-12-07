@@ -15,7 +15,18 @@ return {
         "<leader>ef",
         function()
           local buf = vim.api.nvim_buf_get_name(0)
-          require("mini.files").open(buf ~= "" and buf or vim.uv.cwd(), true)
+          local path = vim.uv.cwd()
+          if buf ~= "" then
+            if vim.uv.fs_stat(buf) then
+              path = buf
+            else
+              local dir = vim.fs.dirname(buf)
+              if dir and vim.uv.fs_stat(dir) then
+                path = dir
+              end
+            end
+          end
+          require("mini.files").open(path, true)
         end,
         desc = "File explorer (current file)",
       },
@@ -24,18 +35,19 @@ return {
       -- Lazy-load mini.files when opening a directory directly (e.g. `nvim .`)
       vim.api.nvim_create_autocmd("BufEnter", {
         group = vim.api.nvim_create_augroup("sixcs_mini_files_dir", { clear = true }),
-        callback = function()
+        callback = function(ev)
           if package.loaded["mini.files"] then
             return true
           end
-          local path = vim.api.nvim_buf_get_name(0)
+          local path = vim.api.nvim_buf_get_name(ev.buf)
           local stat = path ~= "" and vim.uv.fs_stat(path) or nil
           if stat and stat.type == "directory" then
             require("lazy").load({ plugins = { "mini.files" } })
             vim.schedule(function()
-              if vim.api.nvim_buf_is_valid(0) then
-                require("mini.files").open(path, false)
+              if vim.api.nvim_buf_is_valid(ev.buf) then
+                pcall(vim.api.nvim_buf_delete, ev.buf, { force = true })
               end
+              require("mini.files").open(path, false)
             end)
             return true
           end
@@ -74,6 +86,7 @@ return {
   {
     "nvim-mini/mini.bufremove",
     version = "*",
+    opts = {},
     keys = {
       {
         "<leader>x",

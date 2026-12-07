@@ -14,6 +14,7 @@ opt.signcolumn = "yes"
 opt.cursorline = true
 opt.cursorlineopt = "screenline,number"
 opt.scrolloff = 8
+opt.sidescrolloff = 8
 opt.wrap = false
 opt.winborder = "single"
 opt.pumborder = "single"
@@ -39,3 +40,11 @@ opt.splitkeep = "screen"
 -- Timing
 opt.updatetime = 250
 opt.timeoutlen = 300
+
+-- Highlight yanked text briefly
+vim.api.nvim_create_autocmd("TextYankPost", {
+  group = vim.api.nvim_create_augroup("sixcs_yank_highlight", { clear = true }),
+  callback = function()
+    vim.hl.on_yank()
+  end,
+})

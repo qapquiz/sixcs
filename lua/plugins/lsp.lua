@@ -1,8 +1,9 @@
 return {
   {
     "neovim/nvim-lspconfig",
-    event = { "BufReadPre", "BufNewFile" },
+    lazy = true,
     dependencies = {
+      "mason-org/mason.nvim",
       "saghen/blink.cmp",
     },
     config = function()
@@ -13,6 +14,18 @@ return {
 
       vim.lsp.config("*", {
         capabilities = require("blink.cmp").get_lsp_capabilities(),
+      })
+
+      vim.lsp.config("lua_ls", {
+        settings = {
+          Lua = {
+            runtime = { version = "LuaJIT" },
+            workspace = {
+              checkThirdParty = false,
+              library = { vim.env.VIMRUNTIME },
+            },
+          },
+        },
       })
 
       -- LSP attach behavior and buffer-local keymaps
@@ -35,8 +48,6 @@ return {
           map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
         end,
       })
-
-      vim.lsp.enable({ "ty", "ruff" })
     end,
   },
   {
@@ -50,6 +61,7 @@ return {
       ensure_installed = {
         "ty",
         "ruff",
+        "lua_ls",
       },
     },
   },
