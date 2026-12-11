@@ -8,7 +8,7 @@ Neovim configuration (`>= 0.12`, tested on `0.13`) using `lazy.nvim`, `gruvbox.n
 
 - Neovim `>= 0.12` (tested on `0.13`)
 - `git`, `curl`, `tar`
-- `fzf`, `bgrep` or `ripgrep` (`rg`), and `fd` (`fd-find` on Ubuntu/WSL) for `fzf-lua`
+- `fzf`, `bgrep` or `ripgrep` (`rg`), and `bfd` or `fd` (`fd-find` on Ubuntu/WSL) for `fzf-lua`
 - A C compiler (`gcc` or `cc`, used by `nvim-treesitter` to compile parsers)
 - `python3` (with `venv`/`pip`, used by Mason to install `ty`)
 

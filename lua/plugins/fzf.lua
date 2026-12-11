@@ -50,6 +50,12 @@ return {
         }
       end
 
+      if vim.fn.executable("bfd") == 1 then
+        opts.files = {
+          cmd = [[bfd --color=never --type f --type l --exclude .git --exclude .jj]],
+        }
+      end
+
       return opts
     end,
   },
