@@ -39,16 +39,6 @@ return {
 
           if vim.fn.executable("tree-sitter") == 1 then
             ts.install(missing)
-          else
-            vim.api.nvim_create_autocmd("User", {
-              pattern = "MasonToolsUpdateCompleted",
-              once = true,
-              callback = function()
-                if vim.fn.executable("tree-sitter") == 1 then
-                  ts.install(missing)
-                end
-              end,
-            })
           end
         end
       end

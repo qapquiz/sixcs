@@ -57,12 +57,6 @@ return {
       "mason-org/mason.nvim",
       "neovim/nvim-lspconfig",
     },
-    opts = {
-      ensure_installed = {
-        "ty",
-        "ruff",
-        "lua_ls",
-      },
-    },
+    opts = {},
   },
 }

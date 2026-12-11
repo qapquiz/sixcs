@@ -1,47 +1,52 @@
-local mason_bin = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "bin")
-
-local function has_tool(name)
-  return vim.fn.executable(name) == 1
-    or vim.fn.executable(vim.fs.joinpath(mason_bin, name)) == 1
-end
-
-local tools = {
-  { pkg = "stylua", bin = "stylua" },
+local packages = {
+  "ty",
+  "ruff",
+  "lua-language-server",
+  "stylua",
 }
-if vim.fn.executable("tree-sitter") == 0 then
-  table.insert(tools, { pkg = "tree-sitter-cli", bin = "tree-sitter" })
-end
-
-local ensure_installed = {}
-local needs_install = false
-for _, tool in ipairs(tools) do
-  table.insert(ensure_installed, tool.pkg)
-  if not has_tool(tool.bin) then
-    needs_install = true
-  end
-end
 
 return {
   {
     "mason-org/mason.nvim",
-    cmd = "Mason",
-    opts = {},
-  },
-  {
-    "WhoIsSethDaniel/mason-tool-installer.nvim",
-    cmd = { "MasonToolsInstall", "MasonToolsUpdate", "MasonToolsClean" },
-    event = needs_install and "VeryLazy" or nil,
-    dependencies = { "mason-org/mason.nvim" },
-    opts = {
-      ensure_installed = ensure_installed,
-      run_on_start = false,
+    cmd = {
+      "Mason",
+      "MasonInstall",
+      "MasonInstallAll",
+      "MasonUninstall",
+      "MasonUninstallAll",
+      "MasonUpdate",
+      "MasonLog",
     },
+    opts = {},
     config = function(_, opts)
-      local mti = require("mason-tool-installer")
-      mti.setup(opts)
-      if needs_install then
-        mti.run_on_start()
-      end
+      require("mason").setup(opts)
+
+      vim.api.nvim_create_user_command("MasonInstallAll", function()
+        local registry = require("mason-registry")
+        registry.refresh(vim.schedule_wrap(function()
+          local targets = vim.list_extend({}, packages)
+          if vim.fn.executable("tree-sitter") == 0 then
+            table.insert(targets, "tree-sitter-cli")
+          end
+
+          local missing = {}
+          for _, name in ipairs(targets) do
+            local ok, pkg = pcall(registry.get_package, name)
+            if not ok then
+              vim.notify(("Mason package %q not found"):format(name), vim.log.levels.WARN)
+            elseif not pkg:is_installed() and not pkg:is_installing() then
+              table.insert(missing, name)
+            end
+          end
+
+          if #missing == 0 then
+            vim.notify("All Mason packages are already installed")
+            return
+          end
+
+          vim.cmd({ cmd = "MasonInstall", args = missing })
+        end))
+      end, { desc = "Install all configured Mason packages" })
     end,
   },
 }
