@@ -1,6 +1,6 @@
 # sixcs
 
-Neovim configuration (`>= 0.12`, tested on `0.13`) using `lazy.nvim`, `gruvbox.nvim`, `mason.nvim`, `blink.cmp`, `conform.nvim`, `nvim-treesitter`, `fzf-lua`, and `mini.*` (`mini.files`, `mini.statusline`, `mini.tabline`, `mini.bufremove`).
+Neovim configuration (`>= 0.12`, tested on `0.13`) using `lazy.nvim`, `gruvbox.nvim`, `mason.nvim`, `blink.cmp`, `conform.nvim`, `nvim-treesitter`, `fzf-lua`, and `mini.*` (`mini.files`, `mini.statusline`, `mini.tabline`, `mini.bufremove`, `mini.comment`).
 
 ## Install on a New Machine
 

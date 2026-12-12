@@ -97,4 +97,19 @@ return {
       },
     },
   },
+  {
+    "nvim-mini/mini.comment",
+    version = "*",
+    keys = {
+      { "<leader>/", mode = { "n", "x" }, desc = "Toggle comment" },
+    },
+    opts = {
+      mappings = {
+        comment = "",
+        comment_line = "<leader>/",
+        comment_visual = "<leader>/",
+        textobject = "",
+      },
+    },
+  },
 }
