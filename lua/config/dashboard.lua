@@ -60,18 +60,30 @@ local function split_label(label)
   return label, ""
 end
 
-local function truncate_left(text, max_width)
+local function truncate_middle(text, max_width)
   if vim.fn.strdisplaywidth(text) <= max_width then
     return text
   end
   if max_width <= 1 then
     return "…"
   end
-  local chars = vim.fn.strcharpart(text, vim.fn.strchars(text) - (max_width - 1))
-  while vim.fn.strdisplaywidth("…" .. chars) > max_width and #chars > 0 do
-    chars = vim.fn.strcharpart(chars, 1)
+  local total = vim.fn.strchars(text)
+  local left_n = math.ceil((max_width - 1) / 2)
+  local right_n = math.floor((max_width - 1) / 2)
+  local left = vim.fn.strcharpart(text, 0, left_n)
+  local right = vim.fn.strcharpart(text, total - right_n)
+  while vim.fn.strdisplaywidth(left .. "…" .. right) > max_width do
+    if left_n >= right_n and left_n > 0 then
+      left_n = left_n - 1
+      left = vim.fn.strcharpart(text, 0, left_n)
+    elseif right_n > 0 then
+      right_n = right_n - 1
+      right = vim.fn.strcharpart(text, total - right_n)
+    else
+      break
+    end
   end
-  return "…" .. chars
+  return left .. "…" .. right
 end
 
 local function truncate_dir(dir, max_width)
@@ -94,7 +106,10 @@ local function truncate_dir(dir, max_width)
   if #kept > 0 then
     return "…/" .. table.concat(kept, "/")
   end
-  return truncate_left(parts[#parts], max_width)
+  if #parts > 1 and max_width > 4 then
+    return "…/" .. truncate_middle(parts[#parts], max_width - 2)
+  end
+  return truncate_middle(parts[#parts], max_width)
 end
 
 local function get_footer()
@@ -123,7 +138,7 @@ local function render(buf, win, items)
   local ok_icons, devicons = pcall(require, "nvim-web-devicons")
   local win_w = vim.api.nvim_win_get_width(win)
   local win_h = vim.api.nvim_win_get_height(win)
-  local max_block_w = math.min(76, math.max(24, win_w - 4))
+  local max_block_w = math.min(110, math.max(24, win_w - 8))
   local parsed = {}
   local max_fname_w = 0
   for i, item in ipairs(items) do
@@ -203,7 +218,7 @@ local function render(buf, win, items)
     for _, p in ipairs(parsed) do
       local prefix = block_pad .. p.key .. "  " .. p.icon
       local prefix_w = vim.fn.strdisplaywidth(p.key .. "  " .. p.icon)
-      local fname = truncate_left(p.fname, fname_col_w)
+      local fname = truncate_middle(p.fname, fname_col_w)
       local fname_pad = string.rep(" ", math.max(0, fname_col_w - vim.fn.strdisplaywidth(fname)))
       local dir = ""
       if p.dir ~= "" then
