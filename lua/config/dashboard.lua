@@ -52,6 +52,14 @@ local function collect_recent_files()
   return global_files
 end
 
+local function split_label(label)
+  local dir, fname = label:match("^(.*)/([^/]+)$")
+  if fname then
+    return fname, dir
+  end
+  return label, ""
+end
+
 local function truncate_left(text, max_width)
   if vim.fn.strdisplaywidth(text) <= max_width then
     return text
@@ -64,6 +72,29 @@ local function truncate_left(text, max_width)
     chars = vim.fn.strcharpart(chars, 1)
   end
   return "…" .. chars
+end
+
+local function truncate_dir(dir, max_width)
+  if dir == "" or vim.fn.strdisplaywidth(dir) <= max_width then
+    return dir
+  end
+  if max_width <= 1 then
+    return "…"
+  end
+  local parts = vim.split(dir, "/", { plain = true })
+  local kept = {}
+  for i = #parts, 1, -1 do
+    local next_parts = vim.list_extend({ parts[i] }, kept)
+    if vim.fn.strdisplaywidth("…/" .. table.concat(next_parts, "/")) <= max_width then
+      kept = next_parts
+    else
+      break
+    end
+  end
+  if #kept > 0 then
+    return "…/" .. table.concat(kept, "/")
+  end
+  return truncate_left(parts[#parts], max_width)
 end
 
 local function get_footer()
@@ -92,12 +123,45 @@ local function render(buf, win, items)
   local ok_icons, devicons = pcall(require, "nvim-web-devicons")
   local win_w = vim.api.nvim_win_get_width(win)
   local win_h = vim.api.nvim_win_get_height(win)
-  local max_block_w = math.min(54, math.max(24, win_w - 4))
-  local content_w = 28
+  local max_block_w = math.min(76, math.max(24, win_w - 4))
+  local parsed = {}
+  local max_fname_w = 0
   for i, item in ipairs(items) do
-    local w = vim.fn.strdisplaywidth(tostring(i) .. "  " .. item.label) + (ok_icons and 2 or 0)
-    if w > content_w then
-      content_w = w
+    local fname, dir = split_label(item.label)
+    local icon, icon_hl = "", nil
+    if ok_icons then
+      local ext = vim.fn.fnamemodify(fname, ":e")
+      local ic, hl = devicons.get_icon(fname, ext, { default = true })
+      if ic then
+        icon = ic .. " "
+        icon_hl = hl
+      end
+    end
+    local fw = vim.fn.strdisplaywidth(fname)
+    if fw > max_fname_w then
+      max_fname_w = fw
+    end
+    parsed[i] = {
+      key = tostring(i),
+      path = item.path,
+      fname = fname,
+      fname_w = fw,
+      dir = dir,
+      icon = icon,
+      icon_hl = icon_hl,
+    }
+  end
+
+  local fname_col_w = math.min(max_fname_w, math.floor(max_block_w * 0.45))
+  local content_w = 36
+  for _, p in ipairs(parsed) do
+    local prefix_w = vim.fn.strdisplaywidth(p.key .. "  " .. p.icon)
+    local row_w = prefix_w + math.max(fname_col_w, math.min(p.fname_w, fname_col_w))
+    if p.dir ~= "" then
+      row_w = row_w + 2 + vim.fn.strdisplaywidth(p.dir)
+    end
+    if row_w > content_w then
+      content_w = row_w
     end
   end
   local block_w = math.min(max_block_w, content_w)
@@ -129,49 +193,41 @@ local function render(buf, win, items)
   add_line("")
 
   local heading = "Recent Files"
-  add_line(block_pad .. heading, { { #block_pad, #block_pad + #heading, "Comment" } })
+  add_line(block_pad .. heading, { { #block_pad, #block_pad + #heading, "LineNr" } })
   add_line("")
 
-  if #items == 0 then
+  if #parsed == 0 then
     local empty = "No recent files"
-    add_line(block_pad .. empty, { { #block_pad, #block_pad + #empty, "Comment" } })
+    add_line(block_pad .. empty, { { #block_pad, #block_pad + #empty, "LineNr" } })
   else
-    for i, item in ipairs(items) do
-      local key = tostring(i)
-      local icon, icon_hl = "", nil
-      if ok_icons then
-        local fname = vim.fs.basename(item.path)
-        local ext = vim.fn.fnamemodify(fname, ":e")
-        local ic, hl = devicons.get_icon(fname, ext, { default = true })
-        if ic then
-          icon = ic .. " "
-          icon_hl = hl
-        end
+    for _, p in ipairs(parsed) do
+      local prefix = block_pad .. p.key .. "  " .. p.icon
+      local prefix_w = vim.fn.strdisplaywidth(p.key .. "  " .. p.icon)
+      local fname = truncate_left(p.fname, fname_col_w)
+      local fname_pad = string.rep(" ", math.max(0, fname_col_w - vim.fn.strdisplaywidth(fname)))
+      local dir = ""
+      if p.dir ~= "" then
+        local max_dir_w = math.max(8, block_w - prefix_w - fname_col_w - 2)
+        dir = truncate_dir(p.dir, max_dir_w)
       end
 
-      local prefix = block_pad .. key .. "  " .. icon
-      local max_label_w = math.max(10, block_w - vim.fn.strdisplaywidth(key .. "  " .. icon))
-      local label = truncate_left(item.label, max_label_w)
-      local text = prefix .. label
-
+      local text = prefix .. fname
       local hls = {
-        { #block_pad, #block_pad + #key, "Number" },
+        { #block_pad, #block_pad + #p.key, "Number" },
       }
-      if icon_hl and #icon > 0 then
-        local icon_start = #block_pad + #key + 2
-        table.insert(hls, { icon_start, icon_start + #icon, icon_hl })
+      if p.icon_hl and #p.icon > 0 then
+        local icon_start = #block_pad + #p.key + 2
+        table.insert(hls, { icon_start, icon_start + #p.icon, p.icon_hl })
       end
-
-      local dir_part = label:match("^(.*/)")
-      if dir_part then
-        table.insert(hls, { #prefix, #prefix + #dir_part, "Comment" })
-        table.insert(hls, { #prefix + #dir_part, #text, "Normal" })
-      else
-        table.insert(hls, { #prefix, #text, "Normal" })
+      table.insert(hls, { #prefix, #text, "Normal" })
+      if dir ~= "" then
+        local dir_start = #text + #fname_pad + 2
+        text = text .. fname_pad .. "  " .. dir
+        table.insert(hls, { dir_start, #text, "LineNr" })
       end
 
       local row = add_line(text, hls)
-      table.insert(item_rows, { row = row + 1, col = #block_pad, path = item.path })
+      table.insert(item_rows, { row = row + 1, col = #block_pad, path = p.path })
     end
   end
 
@@ -180,7 +236,7 @@ local function render(buf, win, items)
 
   local footer = get_footer()
   local footer_pad = string.rep(" ", math.max(0, math.floor((win_w - vim.fn.strdisplaywidth(footer)) / 2)))
-  add_line(footer_pad .. footer, { { #footer_pad, #footer_pad + #footer, "Comment" } })
+  add_line(footer_pad .. footer, { { #footer_pad, #footer_pad + #footer, "LineNr" } })
 
   local top_pad = math.max(0, math.floor((win_h - #lines) / 2))
   if top_pad > 0 then
